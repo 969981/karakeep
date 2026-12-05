@@ -1059,12 +1059,14 @@ export class Bookmark extends BareBookmark {
           eq(bookmarks.userId, this.ctx.user.id),
           eq(bookmarks.id, this.bookmark.id),
         ),
-      );
+      )
+      .returning({ id: bookmarks.id });
 
     await SearchIndexingQueue.enqueue(
       {
         bookmarkId: this.bookmark.id,
         type: "delete",
+        userId: this.bookmark.userId,
       },
       {
         groupId: this.ctx.user.id,
@@ -1074,6 +1076,7 @@ export class Bookmark extends BareBookmark {
       {
         bookmarkId: this.bookmark.id,
         type: "delete",
+        userId: this.bookmark.userId,
       },
       {
         groupId: this.ctx.user.id,
@@ -1089,7 +1092,7 @@ export class Bookmark extends BareBookmark {
         groupId: this.ctx.user.id,
       },
     );
-    if (deleted.changes > 0) {
+    if (deleted.length > 0) {
       await this.cleanupAssets();
     }
   }
